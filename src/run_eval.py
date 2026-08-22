@@ -4,16 +4,16 @@ run_eval.py
 Runs every question in eval.json through the RAG pipeline and prints
 a report: what was asked, what was retrieved, and what was answered.
 
-This does NOT auto-grade correctness (that needs either manual review
-or an LLM-as-judge step) -- it's built to make manual review fast.
-
 Run:
-    python run_eval.py
+    python -m run_eval
+    (or: python run_eval.py, from the project root)
 """
 
 import json
 from pathlib import Path
-from src.query import ask
+
+from src.guardrails import GuardrailViolation
+from src.rag import ask
 
 EVAL_PATH = Path(__file__).resolve().parent / "eval.json"
 
@@ -28,12 +28,17 @@ def main():
         print(f"[{case['id']}] ({case['category']})")
         print(f"Q: {case['question']}")
 
-        output = ask(case["question"])
+        try:
+            output = ask(case["question"])
+            answer = output["answer"]
+            sources_hit = [c["source"] for c in output["retrieved_chunks"]]
+        except GuardrailViolation as e:
+            answer = f"[BLOCKED BY GUARDRAIL] {e.reason}"
+            sources_hit = []
 
-        sources_hit = [c["source"] for c in output["retrieved_chunks"]]
         print(f"Retrieved from: {sources_hit}")
         print(f"Expected source: {case['expected_source']}")
-        print(f"\nA: {output['answer']}")
+        print(f"\nA: {answer}")
 
         results.append({
             "id": case["id"],
@@ -41,7 +46,7 @@ def main():
             "question": case["question"],
             "expected_source": case["expected_source"],
             "sources_retrieved": sources_hit,
-            "answer": output["answer"],
+            "answer": answer,
         })
 
     out_path = Path(__file__).resolve().parent / "eval_results.json"
