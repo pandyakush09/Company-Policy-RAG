@@ -171,6 +171,13 @@
     background: #fbf1e9;
   }
 
+  .bubble.blocked {
+    border-color: #9a9484;
+    color: var(--ink-soft);
+    background: #ece9de;
+    font-style: italic;
+  }
+
   .thinking {
     display: flex;
     gap: 4px;
@@ -287,6 +294,11 @@
   const statusDot = document.getElementById("status-dot");
   const statusText = document.getElementById("status-text");
 
+  // Conversation memory: sent back to the API on every request so follow-up
+  // questions ("what about the other one?") resolve against prior turns
+  // instead of being treated as a brand new, context-free question.
+  let conversationHistory = [];
+
   async function checkHealth() {
     try {
       const res = await fetch(`${API_BASE}/health`);
@@ -356,7 +368,7 @@
       const res = await fetch(`${API_BASE}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history: conversationHistory }),
       });
 
       removeThinking();
@@ -364,12 +376,13 @@
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         const bubble = addMessage("bot", err.detail || "Something went wrong answering that.");
-        bubble.classList.add("error");
+        bubble.classList.add(res.status === 400 ? "blocked" : "error");
         return;
       }
 
       const data = await res.json();
       const bubble = addMessage("bot", data.answer);
+      conversationHistory.push({ question: data.question, answer: data.answer });
 
       if (data.retrieved_chunks && data.retrieved_chunks.length) {
         const uniqueSources = [...new Set(
