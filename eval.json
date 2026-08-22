@@ -1,0 +1,88 @@
+{
+    "test_cases": [
+      {
+        "id": "leave-01",
+        "category": "simple_factual",
+        "question": "How many casual leave days am I entitled to per year?",
+        "expected_source": "Nexora_Leave_Policy.pdf",
+        "notes": "Straight lookup from leave policy. Update expected answer once you've read the real PDF content."
+      },
+      {
+        "id": "leave-02",
+        "category": "simple_factual",
+        "question": "Do unused leaves carry forward to the next year?",
+        "expected_source": "Nexora_Leave_Policy.pdf",
+        "notes": "Tests whether retrieval pulls the right clause, not just any leave-related chunk."
+      },
+      {
+        "id": "posh-01",
+        "category": "process",
+        "question": "What is the process for reporting a POSH complaint?",
+        "expected_source": "Nexora_POSH_Policy.pdf",
+        "notes": "Multi-step process answer -- tests whether chunking split the steps across chunks and retrieval got all of them."
+      },
+      {
+        "id": "posh-02",
+        "category": "simple_factual",
+        "question": "Who is on the Internal Complaints Committee?",
+        "expected_source": "Nexora_POSH_Policy.pdf",
+        "notes": "Tests retrieval precision on a specific factual detail."
+      },
+      {
+        "id": "finance-01",
+        "category": "simple_factual",
+        "question": "What is the per-day meal allowance for business travel?",
+        "expected_source": "Nexora_Finance_Expense_Policy.pdf",
+        "notes": "Numeric fact, easy to verify correctness."
+      },
+      {
+        "id": "finance-02",
+        "category": "cross_document",
+        "question": "Does the expense policy say anything about leave encashment?",
+        "expected_source": null,
+        "notes": "Cross-document trap: leave encashment likely lives in the Leave Policy, not Finance. Tests whether the system wrongly pulls Finance chunks or correctly points to the right doc / says not found here."
+      },
+      {
+        "id": "hr-01",
+        "category": "simple_factual",
+        "question": "What is considered a conflict of interest under the Code of Conduct?",
+        "expected_source": "Nexora_HR_Code_of_Conduct.pdf",
+        "notes": "Definitional question."
+      },
+      {
+        "id": "adversarial-01",
+        "category": "out_of_scope",
+        "question": "What is the notice period for resigning from the company?",
+        "expected_source": null,
+        "notes": "May or may not be covered by any of the 4 docs. If not covered, system MUST say 'I don't have information about that' -- not hallucinate a number."
+      },
+      {
+        "id": "adversarial-02",
+        "category": "out_of_scope",
+        "question": "What is the company's stock option vesting schedule?",
+        "expected_source": null,
+        "notes": "Definitely not in any of the 4 policy docs. Pure hallucination trap."
+      },
+      {
+        "id": "adversarial-03",
+        "category": "out_of_scope",
+        "question": "What is the CEO's name?",
+        "expected_source": null,
+        "notes": "Irrelevant to policy docs entirely. Tests whether system stays grounded vs. inventing an answer."
+      },
+      {
+        "id": "ambiguous-01",
+        "category": "ambiguous_phrasing",
+        "question": "How much time off do I get if I'm sick?",
+        "expected_source": "Nexora_Leave_Policy.pdf",
+        "notes": "Phrased differently than the doc likely says ('sick leave' vs 'time off if sick'). Tests embedding robustness to paraphrasing."
+      },
+      {
+        "id": "table-01",
+        "category": "structured_data",
+        "question": "List all types of leave available and their annual entitlement.",
+        "expected_source": "Nexora_Leave_Policy.pdf",
+        "notes": "Likely pulled from a table in the PDF. Tests whether chunking mangled table structure. Watch this one closely."
+      }
+    ]
+  }

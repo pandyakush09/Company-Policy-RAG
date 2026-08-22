@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora Policy Assistant</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --ink: #1c2b26;
+    --ink-soft: #4d5f58;
+    --paper: #f4f1e9;
+    --card: #ffffff;
+    --moss: #3c5a4c;
+    --moss-dark: #274035;
+    --clay: #b5652f;
+    --line: #d8d2c0;
+    --user-bubble: #274035;
+    --user-text: #f4f1e9;
+    --bot-bubble: #ffffff;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 28px 24px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 28px;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  header p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9a9484;
+    margin-right: 6px;
+    position: relative;
+    top: -1px;
+  }
+  .status-dot.online { background: var(--moss); }
+  .status-dot.offline { background: var(--clay); }
+
+  main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 120px;
+  }
+
+  .chat-column {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+
+  .empty-state .mark {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    color: var(--moss);
+    margin-bottom: 12px;
+  }
+
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+
+  .suggestion-chip {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+  .suggestion-chip:hover {
+    border-color: var(--moss);
+    transform: translateY(-1px);
+  }
+
+  .msg-row {
+    display: flex;
+    gap: 10px;
+  }
+  .msg-row.user { justify-content: flex-end; }
+
+  .bubble {
+    max-width: 78%;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    font-size: 15px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+
+  .msg-row.user .bubble {
+    background: var(--user-bubble);
+    color: var(--user-text);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-row.bot .bubble {
+    background: var(--bot-bubble);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+  }
+
+  .sources {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .source-pill {
+    background: #eef0e7;
+    color: var(--moss-dark);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .bubble.error {
+    border-color: var(--clay);
+    color: #7a3a17;
+    background: #fbf1e9;
+  }
+
+  .thinking {
+    display: flex;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .thinking span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-soft);
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+  .thinking span:nth-child(2) { animation-delay: 0.15s; }
+  .thinking span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, var(--paper) 60%, transparent);
+    padding: 24px 16px 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .input-bar {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 8px 8px 8px 18px;
+    box-shadow: 0 4px 16px rgba(28, 43, 38, 0.06);
+  }
+
+  .input-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    background: transparent;
+    color: var(--ink);
+  }
+  .input-bar input::placeholder { color: #a3a094; }
+
+  .input-bar button {
+    border: none;
+    background: var(--moss);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+    flex-shrink: 0;
+  }
+  .input-bar button:hover { background: var(--moss-dark); }
+  .input-bar button:disabled { background: #b7b7ac; cursor: not-allowed; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thinking span, .suggestion-chip { animation: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nexora Policy Assistant</h1>
+  <p><span class="status-dot" id="status-dot"></span><span id="status-text">Checking connection…</span></p>
+</header>
+
+<main>
+  <div class="chat-column" id="chat-column">
+    <div class="empty-state" id="empty-state">
+      <div class="mark">N</div>
+      <p>Ask me anything about leave, expenses, conduct, or POSH policy.</p>
+      <div class="suggestions">
+        <button class="suggestion-chip" onclick="askSuggestion(this)">How many casual leave days do I get?</button>
+        <button class="suggestion-chip" onclick="askSuggestion(this)">What's the process for a POSH complaint?</button>
+        <button class="suggestion-chip" onclick="askSuggestion(this)">What's the meal allowance for travel?</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="input-bar">
+    <input type="text" id="question-input" placeholder="Ask about a Nexora policy…" autocomplete="off">
+    <button id="send-btn" onclick="sendQuestion()" aria-label="Send">&#8593;</button>
+  </div>
+</footer>
+
+<script>
+  // Point this at your FastAPI backend. Change for production deployment.
+  const API_BASE = "http://localhost:8000";
+
+  const chatColumn = document.getElementById("chat-column");
+  const emptyState = document.getElementById("empty-state");
+  const input = document.getElementById("question-input");
+  const sendBtn = document.getElementById("send-btn");
+  const statusDot = document.getElementById("status-dot");
+  const statusText = document.getElementById("status-text");
+
+  async function checkHealth() {
+    try {
+      const res = await fetch(`${API_BASE}/health`);
+      if (res.ok) {
+        statusDot.className = "status-dot online";
+        statusText.textContent = "Connected";
+      } else {
+        throw new Error();
+      }
+    } catch {
+      statusDot.className = "status-dot offline";
+      statusText.textContent = "Backend not reachable — start the FastAPI server";
+    }
+  }
+  checkHealth();
+
+  function askSuggestion(el) {
+    input.value = el.textContent;
+    sendQuestion();
+  }
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") sendQuestion();
+  });
+
+  function addMessage(role, text) {
+    if (emptyState) emptyState.remove();
+    const row = document.createElement("div");
+    row.className = `msg-row ${role}`;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    chatColumn.appendChild(row);
+    window.scrollTo(0, document.body.scrollHeight);
+    return bubble;
+  }
+
+  function addThinking() {
+    if (emptyState) emptyState.remove();
+    const row = document.createElement("div");
+    row.className = "msg-row bot";
+    row.id = "thinking-row";
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = `<div class="thinking"><span></span><span></span><span></span></div>`;
+    row.appendChild(bubble);
+    chatColumn.appendChild(row);
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  function removeThinking() {
+    const row = document.getElementById("thinking-row");
+    if (row) row.remove();
+  }
+
+  async function sendQuestion() {
+    const question = input.value.trim();
+    if (!question) return;
+
+    input.value = "";
+    sendBtn.disabled = true;
+    addMessage("user", question);
+    addThinking();
+
+    try {
+      const res = await fetch(`${API_BASE}/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+
+      removeThinking();
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const bubble = addMessage("bot", err.detail || "Something went wrong answering that.");
+        bubble.classList.add("error");
+        return;
+      }
+
+      const data = await res.json();
+      const bubble = addMessage("bot", data.answer);
+
+      if (data.retrieved_chunks && data.retrieved_chunks.length) {
+        const uniqueSources = [...new Set(
+          data.retrieved_chunks.map(c => `${c.source} · p.${c.page}`)
+        )];
+        const sourcesDiv = document.createElement("div");
+        sourcesDiv.className = "sources";
+        uniqueSources.forEach(s => {
+          const pill = document.createElement("span");
+          pill.className = "source-pill";
+          pill.textContent = s;
+          sourcesDiv.appendChild(pill);
+        });
+        bubble.appendChild(sourcesDiv);
+      }
+    } catch (e) {
+      removeThinking();
+      const bubble = addMessage("bot", "Couldn't reach the backend. Is the FastAPI server running on port 8000?");
+      bubble.classList.add("error");
+    } finally {
+      sendBtn.disabled = false;
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  }
+</script>
+
+</body>
+</html>
