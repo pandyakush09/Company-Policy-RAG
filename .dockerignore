@@ -1,0 +1,11 @@
+.env
+.env.*
+.git
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+.DS_Store
+*.log
+eval_results.json
